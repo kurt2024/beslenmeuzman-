@@ -1,0 +1,1015 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Besin Pusulası — Kanıta Dayalı Beslenme Koçu</title>
+<meta name="description" content="Yetişkinler ve çocuklar için akademik kaynaklara dayanan yapay zeka beslenme ve diyet koçu.">
+<meta name="theme-color" content="#f4efe4">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Ccircle cx=%2212%22 cy=%2212%22 r=%2210%22 fill=%22%232d5a3a%22/%3E%3Cpath d=%22M12 4.5 14.2 12 12 19.5 9.8 12Z%22 fill=%22%23f4efe4%22/%3E%3C/svg%3E">
+<style>
+  :root {
+    --bg: #f4efe4;
+    --surface: #fbf8f1;
+    --surface-2: #ede5d4;
+    --ink: #1e241f;
+    --muted: #5a645c;
+    --accent: #2d5a3a;
+    --accent-hover: #21442b;
+    --accent-soft: rgba(45, 90, 58, 0.11);
+    --border: rgba(30, 36, 31, 0.13);
+    --danger: #a63a2b;
+    --serif: 'Newsreader', Georgia, serif;
+    --sans: 'Instrument Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    --radius: 14px;
+    --shadow: 0 10px 30px rgba(30, 36, 31, 0.08);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; background: var(--bg); color: var(--ink); font-family: var(--sans); font-size: 15px; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+  body[data-mode="child"] { --accent: #255f6e; --accent-hover: #1b4854; --accent-soft: rgba(37, 95, 110, 0.11); }
+
+  .app { display: grid; grid-template-rows: auto 1fr; grid-template-columns: 320px 1fr; height: 100dvh; overflow: hidden; }
+
+  /* Header */
+  header.top {
+    grid-column: 1 / -1;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 12px 20px; background: var(--surface); border-bottom: 1px solid var(--border);
+    z-index: 20;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; color: var(--accent); }
+  .brand b { font-family: var(--serif); font-size: 1.22rem; font-weight: 600; color: var(--ink); display: block; line-height: 1.1; }
+  .brand span { font-size: 0.78rem; color: var(--muted); }
+
+  .seg { display: inline-flex; background: var(--surface-2); padding: 3px; border-radius: 999px; border: 1px solid var(--border); }
+  .seg button {
+    border: none; background: transparent; color: var(--muted); font-family: inherit; font-size: 0.84rem; font-weight: 500;
+    padding: 6px 15px; border-radius: 999px; cursor: pointer; transition: all 0.2s;
+  }
+  .seg button[aria-selected="true"] { background: var(--accent); color: #fbf8f1; box-shadow: 0 2px 6px rgba(0,0,0,0.12); }
+
+  .top-actions { display: flex; align-items: center; gap: 8px; }
+  button.ghost {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: transparent; border: 1px solid var(--border); color: var(--ink);
+    padding: 7px 12px; border-radius: 10px; font-family: inherit; font-size: 0.84rem; font-weight: 500;
+    cursor: pointer; transition: 0.18s;
+  }
+  button.ghost:hover { background: var(--surface-2); border-color: rgba(30, 36, 31, 0.25); }
+  button.ghost.api-ok { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+  .only-m { display: none; }
+
+  /* Profile Sidebar */
+  aside.profile {
+    background: var(--surface); border-right: 1px solid var(--border);
+    padding: 18px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px;
+  }
+  .p-head { display: flex; align-items: center; justify-content: space-between; }
+  .p-head h2 { font-family: var(--serif); font-size: 1.15rem; font-weight: 600; display: flex; align-items: baseline; gap: 8px; }
+  .p-head small { font-family: var(--sans); font-size: 0.75rem; font-weight: 600; color: var(--accent); background: var(--accent-soft); padding: 2px 8px; border-radius: 999px; }
+  .muted { color: var(--muted); }
+  .p-hint { font-size: 0.8rem; line-height: 1.4; }
+  .tiny { font-size: 0.74rem; line-height: 1.35; }
+
+  #pform { display: flex; flex-direction: column; gap: 11px; }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+  label { display: flex; flex-direction: column; gap: 4px; font-size: 0.78rem; font-weight: 500; color: var(--muted); }
+  input, select, textarea {
+    width: 100%; background: var(--bg); border: 1px solid var(--border); border-radius: 9px;
+    padding: 8px 10px; font-family: inherit; font-size: 0.88rem; color: var(--ink); outline: none; transition: border-color 0.15s;
+  }
+  input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+  textarea { resize: vertical; }
+  body[data-mode="child"] .adult-only { display: none; }
+
+  /* Metrics Box */
+  .metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .metrics:empty { display: none; }
+  .m-card { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 9px 10px; }
+  .m-card span { display: block; font-size: 0.7rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.03em; }
+  .m-card strong { font-family: var(--serif); font-size: 1.08rem; color: var(--accent); display: block; margin-top: 2px; }
+  .m-card em { font-style: normal; font-size: 0.72rem; color: var(--muted); }
+
+  fieldset { border: none; display: flex; flex-direction: column; gap: 6px; }
+  legend { font-size: 0.78rem; font-weight: 500; color: var(--muted); margin-bottom: 4px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip-toggle {
+    font-size: 0.77rem; padding: 5px 10px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--bg); color: var(--ink); cursor: pointer; user-select: none; transition: 0.15s;
+  }
+  .chip-toggle.active { background: var(--accent); color: #fbf8f1; border-color: var(--accent); }
+
+  /* Main Chat Area */
+  main.chat { display: flex; flex-direction: column; height: 100%; min-height: 0; background: var(--bg); position: relative; }
+  .scroll { flex: 1; overflow-y: auto; padding: 24px 20px 12px; display: flex; flex-direction: column; }
+
+  .welcome { max-width: 680px; margin: auto; padding: 12px 4px 24px; }
+  .eyebrow { font-size: 0.78rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent); margin-bottom: 8px; }
+  .welcome h1 { font-family: var(--serif); font-size: clamp(1.75rem, 3vw, 2.35rem); font-weight: 500; line-height: 1.18; letter-spacing: -0.01em; margin-bottom: 12px; }
+  .lede { color: var(--muted); font-size: 0.96rem; line-height: 1.6; margin-bottom: 20px; }
+
+  .sugs { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-bottom: 22px; }
+  .sug-btn {
+    text-align: left; background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+    padding: 11px 14px; font-family: inherit; font-size: 0.85rem; color: var(--ink); cursor: pointer;
+    transition: 0.18s; line-height: 1.38;
+  }
+  .sug-btn:hover { border-color: var(--accent); background: var(--surface-2); transform: translateY(-1px); }
+
+  .trust { list-style: none; display: flex; flex-wrap: wrap; gap: 14px 22px; padding-top: 14px; border-top: 1px solid var(--border); font-size: 0.8rem; color: var(--muted); }
+  .trust b { color: var(--ink); font-weight: 600; }
+
+  /* Messages */
+  .msgs { max-width: 740px; width: 100%; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+  .msgs:empty { display: none; }
+  .msg { display: flex; flex-direction: column; gap: 5px; max-width: 88%; }
+  .msg.user { align-self: flex-end; }
+  .msg.bot { align-self: flex-start; max-width: 94%; }
+  .msg-role { font-size: 0.72rem; font-weight: 600; color: var(--muted); padding: 0 4px; }
+  .msg.user .msg-role { text-align: right; }
+  .bubble { padding: 13px 16px; border-radius: 16px; font-size: 0.93rem; line-height: 1.62; }
+  .msg.user .bubble { background: var(--accent); color: #fbf8f1; border-bottom-right-radius: 4px; }
+  .msg.bot .bubble { background: var(--surface); border: 1px solid var(--border); border-bottom-left-radius: 4px; box-shadow: 0 2px 10px rgba(30,36,31,0.03); }
+
+  .msg-actions { display: flex; align-items: center; gap: 6px; padding: 2px 4px 0; }
+  .export-btn {
+    display: inline-flex; align-items: center; gap: 5px;
+    background: var(--surface); border: 1px solid var(--border); color: var(--muted);
+    padding: 4px 10px; border-radius: 8px; font-family: inherit; font-size: 0.75rem; font-weight: 500;
+    cursor: pointer; transition: 0.16s;
+  }
+  .export-btn:hover { color: var(--accent); border-color: var(--accent); background: var(--accent-soft); }
+
+  /* Markdown Styling inside Bot Bubble */
+  .bubble h2, .bubble h3 { font-family: var(--serif); margin: 12px 0 6px; color: var(--ink); font-weight: 600; }
+  .bubble h2:first-child, .bubble h3:first-child { margin-top: 0; }
+  .bubble p { margin-bottom: 9px; }
+  .bubble p:last-child { margin-bottom: 0; }
+  .bubble ul, .bubble ol { margin: 6px 0 10px 20px; }
+  .bubble li { margin-bottom: 4px; }
+  .bubble table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 0.84rem; }
+  .bubble th, .bubble td { border: 1px solid var(--border); padding: 7px 9px; text-align: left; }
+  .bubble th { background: var(--surface-2); font-weight: 600; }
+  .bubble blockquote { border-left: 3px solid var(--accent); padding-left: 11px; color: var(--muted); margin: 8px 0; font-style: italic; }
+  .cite-badge {
+    display: inline-block; font-size: 0.74rem; font-weight: 600; color: var(--accent);
+    background: var(--accent-soft); padding: 1px 6px; border-radius: 6px; cursor: pointer;
+    margin: 0 1px; vertical-align: baseline; border: none; font-family: inherit;
+  }
+  .cite-badge:hover { background: var(--accent); color: #fff; }
+
+  /* Composer */
+  .composer { padding: 10px 20px 14px; background: linear-gradient(to top, var(--bg) 80%, transparent); }
+  .cbox {
+    max-width: 740px; margin: 0 auto; display: flex; align-items: flex-end; gap: 8px;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+    padding: 8px 10px 8px 14px; box-shadow: var(--shadow);
+  }
+  .cbox:focus-within { border-color: var(--accent); }
+  .cbox textarea { border: none; background: transparent; padding: 5px 0; max-height: 140px; resize: none; font-size: 0.94rem; line-height: 1.45; }
+  .send {
+    flex-shrink: 0; width: 36px; height: 36px; border-radius: 11px; border: none;
+    background: var(--accent); color: #fbf8f1; display: grid; place-items: center; cursor: pointer; transition: 0.15s;
+  }
+  .send:hover { background: var(--accent-hover); }
+  .send.stop { background: var(--danger); }
+  .send[hidden] { display: none; }
+  .disc { max-width: 740px; margin: 7px auto 0; text-align: center; font-size: 0.73rem; color: var(--muted); }
+
+  /* Drawer & Modal */
+  .scrim { position: fixed; inset: 0; background: rgba(30, 36, 31, 0.38); z-index: 40; backdrop-filter: blur(2px); }
+  .scrim[hidden] { display: none; }
+  aside.drawer {
+    position: fixed; top: 0; right: 0; bottom: 0; width: min(460px, 94vw);
+    background: var(--surface); border-left: 1px solid var(--border); z-index: 50;
+    padding: 20px; display: flex; flex-direction: column; gap: 12px; box-shadow: -10px 0 35px rgba(0,0,0,0.12);
+  }
+  aside.drawer[hidden] { display: none; }
+  .d-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+  .d-head h2 { font-family: var(--serif); font-size: 1.25rem; }
+  .slist { flex: 1; overflow-y: auto; list-style: none; display: flex; flex-direction: column; gap: 9px; padding-right: 4px; }
+  .slist li { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; font-size: 0.83rem; }
+  .slist li.highlight { border-color: var(--accent); background: var(--accent-soft); }
+  .s-code { font-weight: 600; color: var(--accent); margin-right: 6px; }
+  .s-org { font-size: 0.74rem; color: var(--muted); display: block; margin-top: 3px; }
+
+  .modal {
+    position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 16px;
+  }
+  .modal[hidden] { display: none; }
+  .modal-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+    padding: 22px; width: min(440px, 100%); box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 12px;
+  }
+  .modal-card h2 { font-family: var(--serif); font-size: 1.25rem; }
+  .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 4px; }
+  .btn-primary {
+    background: var(--accent); color: #fbf8f1; border: none; padding: 8px 16px; border-radius: 10px;
+    font-family: inherit; font-size: 0.85rem; font-weight: 500; cursor: pointer;
+  }
+  .btn-primary:hover { background: var(--accent-hover); }
+
+  /* Print Sheet (Hidden on screen, shown only during print/PDF) */
+  .print-sheet { display: none; }
+
+  .typing-dots span { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); margin-right: 4px; animation: bounce 1.2s infinite ease-in-out; }
+  .typing-dots span:nth-child(2) { animation-delay: 0.2s; }
+  .typing-dots span:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes bounce { 0%, 80%, 100% { transform: scale(0.6); opacity: 0.4; } 40% { transform: scale(1); opacity: 1; } }
+
+  @media (max-width: 860px) {
+    .app { grid-template-columns: 1fr; }
+    .only-m { display: inline-flex; }
+    .hide-s { display: none; }
+    aside.profile {
+      position: fixed; top: 0; left: 0; bottom: 0; width: min(340px, 90vw); z-index: 50;
+      transform: translateX(-105%); transition: transform 0.24s ease; box-shadow: 10px 0 30px rgba(0,0,0,0.14);
+    }
+    aside.profile.open { transform: translateX(0); }
+    .sugs { grid-template-columns: 1fr; }
+  }
+
+  @media print {
+    @page { margin: 16mm; size: A4 portrait; }
+    html, body { height: auto; overflow: visible; background: #fff; color: #111; font-size: 11pt; }
+    .app, .scrim, aside.drawer, .modal { display: none !important; }
+    .print-sheet {
+      display: block !important;
+      max-width: 100%;
+      color: #111;
+    }
+    .ps-header {
+      border-bottom: 2px solid #2d5a3a;
+      padding-bottom: 10px;
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+    }
+    .ps-header h1 { font-family: var(--serif); font-size: 18pt; color: #1e241f; }
+    .ps-meta { font-size: 9pt; color: #4b554e; }
+    .ps-profile {
+      background: #f7f4ec;
+      border: 1px solid #d8d2c5;
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 9.5pt;
+      margin-bottom: 14px;
+      line-height: 1.45;
+    }
+    .ps-body { font-size: 10.5pt; line-height: 1.55; }
+    .ps-body h2, .ps-body h3 { font-family: var(--serif); margin: 12px 0 6px; page-break-after: avoid; }
+    .ps-body table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 9.5pt; }
+    .ps-body th, .ps-body td { border: 1px solid #c9c3b6; padding: 6px 8px; text-align: left; }
+    .ps-body th { background: #efeadc; }
+    .ps-body .cite-badge { background: #e6efe8; color: #21442b; padding: 0 4px; border-radius: 4px; font-size: 8.5pt; }
+    .ps-footer {
+      margin-top: 18px;
+      padding-top: 8px;
+      border-top: 1px solid #d8d2c5;
+      font-size: 8.5pt;
+      color: #555;
+    }
+  }
+</style>
+</head>
+<body data-mode="adult">
+<div class="app">
+  <header class="top">
+    <div class="brand">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 4.5 14.2 12 12 19.5 9.8 12Z" fill="currentColor" opacity=".9"/><circle cx="12" cy="12" r="1.4" fill="var(--bg)"/></svg>
+      <div><b>Besin Pusulası</b><span class="hide-s">Kanıta dayalı beslenme koçu</span></div>
+    </div>
+    <div class="seg" role="tablist" aria-label="Kimin için">
+      <button role="tab" data-mode="adult" aria-selected="true" data-testid="mode-adult">Yetişkin</button>
+      <button role="tab" data-mode="child" aria-selected="false" data-testid="mode-child">Çocuk</button>
+    </div>
+    <div class="top-actions">
+      <button class="ghost only-m" id="openProfile" data-testid="open-profile" aria-label="Profil"><svg viewBox="0 0 24 24" width="18" height="18"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M4 20c1.5-4 4.5-6 8-6s6.5 2 8 6" fill="none" stroke="currentColor" stroke-width="1.7"/></svg><span class="hide-s">Profil</span></button>
+      <button class="ghost" id="openApi" data-testid="open-api" title="Gemini API Anahtarı"><svg viewBox="0 0 24 24" width="17" height="17"><path d="M15 7a4 4 0 1 0-3.87 5H9v3H6v3H3v3h6v-3h2.13A4 4 0 0 0 15 7Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg><span class="hide-s" id="apiBadgeText">API Anahtarı</span></button>
+      <button class="ghost" id="openSources" data-testid="open-sources"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M5 4h10a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3Z M8 20a3 3 0 0 1-3-3" fill="none" stroke="currentColor" stroke-width="1.7"/></svg><span class="hide-s">Kaynaklar</span></button>
+      <button class="ghost" id="newChat" data-testid="new-chat"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="1.8" fill="none"/></svg><span class="hide-s">Yeni sohbet</span></button>
+    </div>
+  </header>
+
+  <aside class="profile" id="profile" aria-label="Profil">
+    <div class="p-head">
+      <h2>Profil <small id="pTitle">Yetişkin</small></h2>
+      <button class="ghost only-m" id="closeProfile" aria-label="Kapat">✕</button>
+    </div>
+    <p class="muted p-hint" id="pHint">Bilgiler isteğe bağlıdır; koç yanıtlarını kişiselleştirmek için kullanılır ve yalnızca tarayıcınızda tutulur.</p>
+    <form id="pform" autocomplete="off">
+      <div class="row2">
+        <label>Cinsiyet
+          <select name="sex" data-testid="f-sex"><option value="">—</option><option value="f">Kadın / Kız</option><option value="m">Erkek</option></select>
+        </label>
+        <label><span id="ageLbl">Yaş</span>
+          <input name="age" type="number" min="0" max="110" step="0.5" inputmode="decimal" placeholder="yıl" data-testid="f-age">
+        </label>
+      </div>
+      <div class="row2">
+        <label>Boy <input name="h" type="number" min="40" max="230" inputmode="decimal" placeholder="cm" data-testid="f-h"></label>
+        <label>Kilo <input name="w" type="number" min="2" max="300" step="0.1" inputmode="decimal" placeholder="kg" data-testid="f-w"></label>
+      </div>
+      <label>Fiziksel aktivite
+        <select name="act" id="act" data-testid="f-act"></select>
+      </label>
+      <label class="adult-only">Hedef
+        <select name="goal" data-testid="f-goal"><option value="">—</option><option value="lose">Kilo vermek</option><option value="keep">Kiloyu korumak</option><option value="gain">Kilo / kas kazanmak</option><option value="health">Genel sağlık</option></select>
+      </label>
+      <section class="metrics" id="metrics" aria-live="polite"></section>
+      <p class="muted tiny" id="mNote"></p>
+      <fieldset>
+        <legend>Durumlar ve tercihler</legend>
+        <div class="chips" id="conds"></div>
+      </fieldset>
+      <label>Not <textarea name="note" rows="2" placeholder="ör. sabahları iştahsız, öğle okulda yiyor…" data-testid="f-note"></textarea></label>
+    </form>
+  </aside>
+
+  <main class="chat" id="chat">
+    <div class="scroll" id="scroll">
+      <section class="welcome" id="welcome">
+        <p class="eyebrow" id="wEyebrow">Yetişkin beslenmesi</p>
+        <h1 id="wTitle">Ne yediğinizi bilimle konuşalım.</h1>
+        <p class="lede" id="wLede">WHO, TÜBER 2022, EFSA ve hakemli kılavuzlara dayanarak kişiye özel öneriler, örnek menüler ve alışkanlık planları hazırlarım. Her öneri atıf numarasıyla kaynağına bağlanır.</p>
+        <div class="sugs" id="sugs"></div>
+        <ul class="trust">
+          <li><b>28</b> doğrulanmış akademik ve resmi kaynak</li>
+          <li><b>Çocuk</b> modunda kısıtlayıcı diyet yerine aile temelli yaklaşım</li>
+          <li><b>Tanı koymaz</b>; gerektiğinde hekime / diyetisyene yönlendirir</li>
+        </ul>
+      </section>
+      <div class="msgs" id="msgs" aria-live="polite"></div>
+    </div>
+
+    <form class="composer" id="composer">
+      <div class="cbox">
+        <textarea id="input" rows="1" placeholder="Beslenme sorunuzu yazın…" aria-label="Mesaj" data-testid="input"></textarea>
+        <button type="submit" id="send" class="send" aria-label="Gönder" data-testid="send"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <button type="button" id="stop" class="send stop" aria-label="Durdur" hidden data-testid="stop"><svg viewBox="0 0 24 24" width="14" height="14"><rect x="5" y="5" width="14" height="14" rx="2" fill="currentColor"/></svg></button>
+      </div>
+      <p class="disc">Eğitim amaçlıdır; tıbbi tanı ve tedavinin yerini tutmaz. Kronik hastalık, gebelik ve çocuklarda kişisel plan için hekim veya diyetisyene danışın.</p>
+    </form>
+  </main>
+</div>
+
+<div class="scrim" id="scrim" hidden></div>
+
+<!-- Kaynak Kütüphanesi Çekmecesi -->
+<aside class="drawer" id="sources" aria-label="Kaynak kütüphanesi" hidden>
+  <div class="d-head">
+    <div><h2>Kaynak kütüphanesi</h2><p class="muted tiny">Koç yalnızca bu listedeki kaynaklara atıf yapar. Numaralar yanıtlardaki [K#] etiketleriyle eşleşir.</p></div>
+    <button class="ghost" id="closeSources" aria-label="Kapat">✕</button>
+  </div>
+  <input id="sq" type="search" placeholder="Kaynaklarda ara… (ör. şeker, çocuk, diyabet)" data-testid="source-search">
+  <ol class="slist" id="slist"></ol>
+</aside>
+
+<!-- Gemini API Anahtarı Modalı -->
+<div class="modal" id="apiModal" hidden>
+  <div class="modal-card">
+    <h2>Gemini API Yapılandırması</h2>
+    <p class="muted p-hint">Besin Pusulası'nın kanıta dayalı yanıtlar üretebilmesi için ücretsiz Google AI Studio (Gemini) API anahtarınızı aşağıya girin. Anahtar yalnızca tarayıcınızda (localStorage) saklanır.</p>
+    <input type="password" id="apiKeyInput" placeholder="AIzaSy...">
+    <div class="modal-actions">
+      <button type="button" class="ghost" id="closeApi">İptal</button>
+      <button type="button" class="btn-primary" id="saveApi">Kaydet</button>
+    </div>
+  </div>
+</div>
+
+<!-- Yazdırılabilir / PDF Diyet Listesi Çıktı Alanı -->
+<section class="print-sheet" id="printSheet" aria-hidden="true"></section>
+
+<script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+<script>
+(() => {
+  const SOURCES = [
+    { id: "K1", title: "Türkiye Beslenme Rehberi (TÜBER 2022)", org: "T.C. Sağlık Bakanlığı Halk Sağlığı Genel Müdürlüğü, 2022", tags: "tüber türkiye porsiyon tabak modeli yetişkin çocuk" },
+    { id: "K2", title: "Healthy Diet Fact Sheet & Free Sugars Guideline", org: "World Health Organization (WHO), 2020 / 2015", tags: "who şeker serbest şeker tuz doymuş yağ" },
+    { id: "K3", title: "Dietary Reference Values for Nutrients: Summary Report", org: "European Food Safety Authority (EFSA), 2017–2023", tags: "efsa makro mikro vitamin mineral referans" },
+    { id: "K4", title: "Dietary Guidelines for Americans 2020–2025 (9th ed.)", org: "USDA & U.S. Department of Health and Human Services", tags: "usda sağlıklı beslenme örüntüsü yaşam boyu" },
+    { id: "K5", title: "Standards of Care in Diabetes — Nutrition Therapy", org: "American Diabetes Association (ADA), Diabetes Care 2024", tags: "diyabet tip 2 insülin direnci karbonhidrat glisemik" },
+    { id: "K6", title: "ESC/ESH Guidelines for Management of Arterial Hypertension", org: "European Society of Cardiology, 2023", tags: "hipertansiyon tansiyon sodyum potasyum dash" },
+    { id: "K7", title: "Primary Prevention of Cardiovascular Disease with a Mediterranean Diet (PREDIMED)", org: "Estruch et al., NEJM, 2018", tags: "akdeniz diyeti kalp damar zeytinyağı kuruyemiş" },
+    { id: "K8", title: "ESPEN Practical Guideline: Clinical Nutrition in Liver Disease & Obesity", org: "European Society for Clinical Nutrition and Metabolism, 2022", tags: "espen obezite karaciğer yağlanması klinik beslenme" },
+    { id: "K9", title: "Iron Deficiency Anemia: Assessment, Prevention and Control", org: "World Health Organization (WHO), 2020", tags: "demir eksikliği anemi ferritin c vitamini emilim" },
+    { id: "K10", title: "Vitamin D and Calcium: Systematic Review & Dietary Reference Intakes", org: "Institute of Medicine (IOM) & EFSA NDA Panel", tags: "d vitamini kalsiyum kemik sağlığı osteoporoz" },
+    { id: "K11", title: "Vitamin B12 Deficiency in Clinical Practice & Plant-Based Diets", org: "EFSA / Academy of Nutrition and Dietetics", tags: "b12 vitamini vejetaryen vegan sinir sistemi" },
+    { id: "K12", title: "WHO Guideline: Complementary Feeding of Infants and Young Children 6–23 Months", org: "World Health Organization (WHO), 2023", tags: "bebek ek gıda 6-23 ay tamamlayıcı beslenme çocuk" },
+    { id: "K13", title: "Pediatric Nutrition (8th Edition) — Toddler & School-Age Nutrition", org: "American Academy of Pediatrics (AAP), 2020", tags: "aap çocuk okul çağı ergen büyüme gelişme" },
+    { id: "K14", title: "WHO Growth Reference Data for 5–19 Years & Child Growth Standards (0–5 Years)", org: "World Health Organization (WHO)", tags: "büyüme eğrisi persentil z-skoru çocuk bki" },
+    { id: "K15", title: "Division of Responsibility in Feeding (Satter Model) & Picky Eating in Childhood", org: "Ellyn Satter / AAP Committee on Nutrition", tags: "çocuk seçici yeme iştahsızlık baskısız beslenme aile" },
+    { id: "K16", title: "Clinical Practice Guideline for Evaluation and Treatment of Children with Obesity", org: "American Academy of Pediatrics (AAP), Pediatrics 2023", tags: "çocuk obezite kilo yönetimi kısıtlayıcı diyet yasağı" },
+    { id: "K17", title: "Nutrition and Athletic Performance — Joint Position Statement", org: "ACSM / Academy of Nutrition and Dietetics / Dietitians of Canada", tags: "sporcu beslenmesi protein egzersiz kas glikojen" },
+    { id: "K18", title: "Protein Requirements and Optimal Intakes in Aging and Sarcopenia (PROT-AGE)", org: "Bauer et al., JAMDA, 2013 / ESPEN", tags: "protein yaşlılık sarkopeni kas kütlesi" },
+    { id: "K19", title: "Dietary Fiber and Whole Grains in Cardiometabolic Health", org: "Reynolds et al., The Lancet, 2019", tags: "posa lif tam tahıl bağırsak mikrobiyota kolesterol" },
+    { id: "K20", title: "WHO Guideline: Use of Non-Sugar Sweeteners", org: "World Health Organization (WHO), 2023", tags: "tatlandırıcı yapay tatlandırıcı stevia aspartam" },
+    { id: "K21", title: "Ultra-Processed Foods and Health Outcomes: Umbrella Review", org: "Lane et al., BMJ, 2024", tags: "ultra işlenmiş gıda paketli gıda nova sınıflaması" },
+    { id: "K22", title: "Nutrition During Pregnancy and Lactation: Exploring New Evidence", org: "National Academies of Sciences / WHO Antenatal Care", tags: "gebelik emzirme folat demir iyot omega-3" },
+    { id: "K23", title: "ESC/EAS Guidelines for the Management of Dyslipidaemias", org: "European Society of Cardiology, 2019", tags: "kolesterol ldl trigliserit fitosterol omega 3" },
+    { id: "K24", title: "ESPGHAN Position Paper on Paediatric Coeliac Disease & Food Allergies", org: "European Society for Paediatric Gastroenterology, Hepatology and Nutrition", tags: "çölyak gluten alerji laktoz intoleransı çocuk" },
+    { id: "K25", title: "Water, Hydration and Health — Scientific Opinion on Dietary Reference Values", org: "EFSA Panel on Dietetic Products, Nutrition and Allergies", tags: "su sıvı tüketimi hidrasyon elektrolit" },
+    { id: "K26", title: "Omega-3 Fatty Acids (EPA/DHA) in Brain Development and Cardiovascular Health", org: "EFSA / ISSFAL", tags: "omega-3 balık epa dha beyin gelişimi" },
+    { id: "K27", title: "Gut Microbiota, Fermented Foods and Immune Function", org: "Wastyk et al., Cell, 2021 / ISAPP", tags: "probiyotik prebiyotik fermente yoğurt kefir bağırsak" },
+    { id: "K28", title: "Mifflin-St Jeor Equation & Predictive Energy Expenditure Validation", org: "Mifflin et al., AJCN / Academy of Nutrition and Dietetics", tags: "bmr bazal metabolizma kalori enerji gereksinimi" }
+  ];
+
+  const MODE_CONFIG = {
+    adult: {
+      pTitle: "Yetişkin",
+      ageLbl: "Yaş (yıl)",
+      agePlaceholder: "yıl",
+      eyebrow: "Yetişkin beslenmesi",
+      title: "Ne yediğinizi bilimle konuşalım.",
+      lede: "WHO, TÜBER 2022, EFSA ve hakemli kılavuzlara dayanarak kişiye özel öneriler, örnek menüler ve alışkanlık planları hazırlarım. Her öneri atıf numarasıyla kaynağına bağlanır.",
+      activities: [
+        { val: "1.2", label: "Hareketsiz (masa başı, az yürüyüş)" },
+        { val: "1.375", label: "Hafif aktif (haftada 1–3 gün egzersiz)" },
+        { val: "1.55", label: "Orta aktif (haftada 3–5 gün egzersiz)" },
+        { val: "1.725", label: "Çok aktif (haftada 6–7 gün yoğun)" }
+      ],
+      conditions: [
+        "İnsülin direnci / Diyabet", "Hipertansiyon", "Yüksek kolesterol", "Demir eksikliği",
+        "D vitamini düşüklüğü", "Vejetaryen / Vegan", "Laktoz hassasiyeti", "Gebelik / Emzirme", "Reflü / Gastrit"
+      ],
+      suggestions: [
+        "Profilime göre günlük kalori ve makro hedefimi hesaplar mısın?",
+        "Akdeniz tipi 3 günlük pratik ve ekonomik bir menü planla.",
+        "İnsülin direnci için akşam yemeği tabağımı nasıl kurmalıyım?",
+        "Demir emilimini artırmak için hangi besinleri birlikte tüketmeliyim?"
+      ]
+    },
+    child: {
+      pTitle: "Çocuk",
+      ageLbl: "Yaş (yıl)",
+      agePlaceholder: "ör. 7",
+      eyebrow: "Çocuk ve ergen beslenmesi",
+      title: "Büyümeyi destekleyen, baskısız sofralar.",
+      lede: "WHO büyüme standartları, AAP ve TÜBER 2022 çocuk bölümlerine dayanarak yaşa uygun porsiyonlar, okul beslenme çantası fikirleri ve seçici yeme stratejileri sunarım.",
+      activities: [
+        { val: "1.3", label: "Düşük aktivite (oyun / ekran ağırlıklı)" },
+        { val: "1.5", label: "Normal aktif (günlük aktif oyun / beden eğitimi)" },
+        { val: "1.7", label: "Çok aktif (düzenli spor kulübü / antrenman)" }
+      ],
+      conditions: [
+        "Sebze seçiciliği / İştahsızlık", "Demir eksikliği", "D vitamini takviyesi",
+        "İnek sütü / Laktoz hassasiyeti", "Çölyak / Glutensiz", "Okul beslenme çantası", "Kabızlık"
+      ],
+      suggestions: [
+        "Okul çağı çocuğu için 5 günlük sağlıklı beslenme çantası önerir misin?",
+        "Sebze yemeyen çocuğuma baskı yapmadan yeni tatları nasıl alıştırabilirim?",
+        "Çocuklarda günlük eklenmiş şeker sınırı nedir, etiketlerde neye bakmalıyım?",
+        "Kemik ve beyin gelişimi için haftalık balık ve süt ürünü porsiyonları nasıl olmalı?"
+      ]
+    }
+  };
+
+  let mode = "adult";
+  let apiKey = localStorage.getItem("besin_pusulasi_api_key") || "";
+  let selectedConditions = new Set();
+  let messages = [];
+  let abortCtrl = null;
+
+  const $ = (id) => document.getElementById(id);
+  const pform = $("pform");
+
+  function init() {
+    renderSources();
+    updateApiBadge();
+    applyMode("adult");
+    bindEvents();
+  }
+
+  function updateApiBadge() {
+    const btn = $("openApi");
+    const txt = $("apiBadgeText");
+    if (apiKey) {
+      btn.classList.add("api-ok");
+      txt.textContent = "API Bağlı";
+    } else {
+      btn.classList.remove("api-ok");
+      txt.textContent = "API Anahtarı";
+    }
+  }
+
+  function applyMode(newMode) {
+    mode = newMode;
+    document.body.dataset.mode = mode;
+    document.querySelectorAll('.seg button').forEach(b => {
+      b.setAttribute("aria-selected", b.dataset.mode === mode ? "true" : "false");
+    });
+
+    const cfg = MODE_CONFIG[mode];
+    $("pTitle").textContent = cfg.pTitle;
+    $("ageLbl").textContent = cfg.ageLbl;
+    pform.elements.age.placeholder = cfg.agePlaceholder;
+    $("wEyebrow").textContent = cfg.eyebrow;
+    $("wTitle").textContent = cfg.title;
+    $("wLede").textContent = cfg.lede;
+
+    const actSel = $("act");
+    actSel.innerHTML = cfg.activities.map(a => `<option value="${a.val}">${a.label}</option>`).join("");
+
+    selectedConditions.clear();
+    const condsDiv = $("conds");
+    condsDiv.innerHTML = "";
+    cfg.conditions.forEach(c => {
+      const span = document.createElement("span");
+      span.className = "chip-toggle";
+      span.textContent = c;
+      span.onclick = () => {
+        if (selectedConditions.has(c)) {
+          selectedConditions.delete(c);
+          span.classList.remove("active");
+        } else {
+          selectedConditions.add(c);
+          span.classList.add("active");
+        }
+      };
+      condsDiv.appendChild(span);
+    });
+
+    const sugsDiv = $("sugs");
+    sugsDiv.innerHTML = "";
+    cfg.suggestions.forEach(text => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "sug-btn";
+      btn.textContent = text;
+      btn.onclick = () => sendMessage(text);
+      sugsDiv.appendChild(btn);
+    });
+
+    computeMetrics();
+  }
+
+  function computeMetrics() {
+    const sex = pform.elements.sex.value;
+    const age = parseFloat(pform.elements.age.value);
+    const h = parseFloat(pform.elements.h.value);
+    const w = parseFloat(pform.elements.w.value);
+    const act = parseFloat(pform.elements.act.value) || 1.375;
+    const goal = pform.elements.goal ? pform.elements.goal.value : "";
+
+    const metricsEl = $("metrics");
+    const mNote = $("mNote");
+    metricsEl.innerHTML = "";
+    mNote.textContent = "";
+
+    if (!h || !w || h <= 0 || w <= 0) return;
+
+    const hm = h / 100;
+    const bmi = w / (hm * hm);
+
+    if (mode === "adult") {
+      let bmiCat = "Normal aralık";
+      if (bmi < 18.5) bmiCat = "Düşük ağırlık";
+      else if (bmi >= 25 && bmi < 30) bmiCat = "Hafif kilolu";
+      else if (bmi >= 30) bmiCat = "Obezite aralığı";
+
+      let html = `
+        <div class="m-card">
+          <span>BKİ (BMI)</span>
+          <strong>${bmi.toFixed(1)} kg/m²</strong>
+          <em>${bmiCat}</em>
+        </div>
+      `;
+
+      if (age > 0 && sex) {
+        const sOffset = sex === "m" ? 5 : -161;
+        const bmr = (10 * w) + (6.25 * h) - (5 * age) + sOffset;
+        let tdee = bmr * act;
+        let targetNote = "Koruma kalorisi";
+        if (goal === "lose") { tdee -= 450; targetNote = "Hedef (−450 kcal)"; }
+        else if (goal === "gain") { tdee += 300; targetNote = "Hedef (+300 kcal)"; }
+
+        html += `
+          <div class="m-card">
+            <span>Günlük Enerji</span>
+            <strong>${Math.round(tdee)} kcal</strong>
+            <em>${targetNote} [K28]</em>
+          </div>
+        `;
+      }
+      metricsEl.innerHTML = html;
+      mNote.textContent = "Mifflin-St Jeor denklemi ile tahmin edilmiştir; klinik değerlendirme yerine geçmez.";
+    } else {
+      const waterMl = w <= 10 ? w * 100 : (w <= 20 ? 1000 + (w - 10) * 50 : 1500 + (w - 20) * 20);
+      metricsEl.innerHTML = `
+        <div class="m-card">
+          <span>Çocuk BKİ</span>
+          <strong>${bmi.toFixed(1)} kg/m²</strong>
+          <em>WHO yaş/cinsiyet eğrisine göre yorumlanır [K14]</em>
+        </div>
+        <div class="m-card">
+          <span>Günlük Sıvı</span>
+          <strong>~${(waterMl / 1000).toFixed(1)} L</strong>
+          <em>Su + besinlerdeki sıvı dahil [K25]</em>
+        </div>
+      `;
+      mNote.textContent = "Çocuklarda tek başına BKİ değeri yerine WHO büyüme eğrilerindeki (persentil) seyir esastır [K14].";
+    }
+  }
+
+  function getProfileSummary() {
+    const sex = pform.elements.sex.value === "f" ? "Kadın/Kız" : (pform.elements.sex.value === "m" ? "Erkek" : "Belirtilmedi");
+    const age = pform.elements.age.value ? `${pform.elements.age.value} yaş` : "Belirtilmedi";
+    const h = pform.elements.h.value ? `${pform.elements.h.value} cm` : "Belirtilmedi";
+    const w = pform.elements.w.value ? `${pform.elements.w.value} kg` : "Belirtilmedi";
+    const actText = pform.elements.act.options[pform.elements.act.selectedIndex]?.text || "";
+    const goalText = mode === "adult" && pform.elements.goal.value
+      ? pform.elements.goal.options[pform.elements.goal.selectedIndex].text
+      : "Belirtilmedi";
+    const condList = selectedConditions.size ? Array.from(selectedConditions).join(", ") : "Yok";
+    const note = pform.elements.note.value.trim() || "Yok";
+
+    return `Mod: ${mode === "adult" ? "YETİŞKİN" : "ÇOCUK"} | Cinsiyet: ${sex} | Yaş: ${age} | Boy: ${h} | Kilo: ${w} | Aktivite: ${actText} | Hedef: ${goalText} | Durumlar/Tercihler: ${condList} | Ek Not: ${note}`;
+  }
+
+  function buildSystemInstruction() {
+    const sourceCatalog = SOURCES.map(s => `[${s.id}] ${s.title} (${s.org})`).join("\n");
+    const modeRules = mode === "child"
+      ? "ÖNEMLİ ÇOCUK MODU KURALI: Çocuklarda kesinlikle kısıtlayıcı zayıflama diyeti veya kalori sayma baskısı önerme. Ellyn Satter'ın Beslemede Sorumluluk Paylaşımı modelini [K15], aile temelli sağlıklı sofra alışkanlıklarını [K16] ve yaşa uygun büyüme desteğini [K13, K14] esas al."
+      : "YETİŞKİN MODU KURALI: Kişinin profil verileri girilmişse enerji, makro ve mikro besin önerilerini bu verilere göre somutlaştır [K1, K3, K28].";
+
+    return `Sen 'Besin Pusulası' adlı kanıta dayalı, akademik bir beslenme ve diyet koçusun.
+${modeRules}
+
+KULLANICI PROFİLİ:
+${getProfileSummary()}
+
+ATİF VE KAYNAK KURALLARI:
+1. Bilimsel önerilerinin ve sayısal eşiklerinin yanına mutlaka aşağıdaki kütüphaneden uygun kaynak kodlarını köşeli parantez içinde ekle (örnek: [K1], [K2, K7]).
+2. Yalnızca listede bulunan [K1]–[K28] kodlarını kullan, asla uydurma kaynak kodu üretme.
+3. Tıbbi tanı koyma, ilaç dozu önerme. Klinik durumlarda hekime veya diyetisyene yönlendir.
+4. Yanıtlarını net başlıklar, madde işaretleri ve gerektiğinde pratik porsiyon/menü tablolarıyla okunaklı düzenle.
+
+DOĞRULANMIŞ KAYNAK KÜTÜPHANESİ:
+${sourceCatalog}`;
+  }
+
+  function renderSources(filter = "") {
+    const list = $("slist");
+    const q = filter.toLowerCase().trim();
+    const filtered = SOURCES.filter(s =>
+      !q ||
+      s.id.toLowerCase().includes(q) ||
+      s.title.toLowerCase().includes(q) ||
+      s.org.toLowerCase().includes(q) ||
+      s.tags.toLowerCase().includes(q)
+    );
+
+    list.innerHTML = filtered.map(s => `
+      <li id="src-${s.id}">
+        <span class="s-code">[${s.id}]</span><b>${s.title}</b>
+        <span class="s-org">${s.org}</span>
+      </li>
+    `).join("");
+  }
+
+  function openSourceById(code) {
+    $("sources").hidden = false;
+    $("scrim").hidden = false;
+    $("sq").value = "";
+    renderSources();
+    document.querySelectorAll(".slist li").forEach(li => li.classList.remove("highlight"));
+    const target = $(`src-${code}`);
+    if (target) {
+      target.classList.add("highlight");
+      target.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+  }
+
+  function formatBotHtml(rawText) {
+    let html = typeof marked !== "undefined" ? marked.parse(rawText) : rawText.replace(/\n/g, "<br>");
+    if (typeof DOMPurify !== "undefined") {
+      html = DOMPurify.sanitize(html);
+    }
+    html = html.replace(/\[(K\d+(?:\s*,\s*K\d+)*)\]/g, (_, group) => {
+      return group.split(",").map(item => {
+        const code = item.trim();
+        return `<button type="button" class="cite-badge" data-cite="${code}" title="Kaynağı görüntüle">${code}</button>`;
+      }).join("");
+    });
+    return html;
+  }
+
+  function printBubblePlan(bubbleEl) {
+    const sheet = $("printSheet");
+    const nowStr = new Date().toLocaleDateString("tr-TR", { year: "numeric", month: "long", day: "numeric" });
+    const modeText = mode === "adult" ? "Yetişkin Beslenme Planı" : "Çocuk Beslenme Planı";
+
+    const citedCodes = Array.from(new Set(
+      Array.from(bubbleEl.querySelectorAll("[data-cite]")).map(el => el.dataset.cite)
+    ));
+    const citedRefsHtml = citedCodes.length
+      ? `<div style="margin-top:10px;font-size:9pt;color:#333;"><strong>Atıf Yapılan Kaynaklar:</strong><ul style="margin:4px 0 0 18px;">${
+          citedCodes.map(code => {
+            const found = SOURCES.find(s => s.id === code);
+            return found ? `<li><strong>[${found.id}]</strong> ${found.title} — <em>${found.org}</em></li>` : "";
+          }).join("")
+        }</ul></div>`
+      : "";
+
+    const safeBodyHtml = typeof DOMPurify !== "undefined" ? DOMPurify.sanitize(bubbleEl.innerHTML) : bubbleEl.innerHTML;
+
+    sheet.innerHTML = `
+      <div class="ps-header">
+        <div>
+          <h1>Besin Pusulası — ${modeText}</h1>
+          <div class="ps-meta">Kanıta Dayalı Beslenme ve Diyet Koçu Çıktısı</div>
+        </div>
+        <div class="ps-meta">Tarih: ${nowStr}</div>
+      </div>
+      <div class="ps-profile">
+        <strong>Profil Özeti:</strong> ${getProfileSummary()}
+      </div>
+      <div class="ps-body">
+        ${safeBodyHtml}
+        ${citedRefsHtml}
+      </div>
+      <div class="ps-footer">
+        Eğitim ve bilgilendirme amaçlıdır; tıbbi tanı veya bireysel tedavi planı yerine geçmez. Kronik rahatsızlıklar, gebelik ve çocuklarda hekim veya diyetisyene danışın. (Yazdır penceresinde hedef olarak "PDF olarak kaydet" seçerek PDF oluşturabilirsiniz.)
+      </div>
+    `;
+
+    sheet.setAttribute("aria-hidden", "false");
+    window.print();
+    sheet.setAttribute("aria-hidden", "true");
+  }
+
+  function appendMessage(role, content, isLoading = false) {
+    $("welcome").hidden = true;
+    const msgsDiv = $("msgs");
+    const wrap = document.createElement("div");
+    wrap.className = `msg ${role === "user" ? "user" : "bot"}`;
+
+    const roleLabel = document.createElement("div");
+    roleLabel.className = "msg-role";
+    roleLabel.textContent = role === "user" ? "Siz" : "Besin Pusulası";
+
+    const bubble = document.createElement("div");
+    bubble.className = "bubble";
+
+    if (isLoading) {
+      bubble.innerHTML = `<div class="typing-dots"><span></span><span></span><span></span></div>`;
+    } else if (role === "user") {
+      bubble.textContent = content;
+    } else {
+      bubble.innerHTML = formatBotHtml(content);
+    }
+
+    wrap.appendChild(roleLabel);
+    wrap.appendChild(bubble);
+
+    let actionsEl = null;
+    if (role !== "user") {
+      actionsEl = document.createElement("div");
+      actionsEl.className = "msg-actions";
+      if (isLoading) actionsEl.hidden = true;
+      const exportBtn = document.createElement("button");
+      exportBtn.type = "button";
+      exportBtn.className = "export-btn";
+      exportBtn.title = "Diyet listesini yazdır veya PDF olarak kaydet";
+      exportBtn.innerHTML = `<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M6 14h12v7H6v-7Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><span>Yazdır / PDF</span>`;
+      exportBtn.onclick = () => printBubblePlan(bubble);
+      actionsEl.appendChild(exportBtn);
+      wrap.appendChild(actionsEl);
+    }
+
+    msgsDiv.appendChild(wrap);
+    $("scroll").scrollTop = $("scroll").scrollHeight;
+    return { bubble, actionsEl };
+  }
+
+  async function sendMessage(textOverride) {
+    const input = $("input");
+    const text = (textOverride ?? input.value).trim();
+    if (!text) return;
+
+    if (!apiKey) {
+      $("apiModal").hidden = false;
+      $("apiKeyInput").focus();
+      return;
+    }
+
+    input.value = "";
+    input.style.height = "auto";
+
+    appendMessage("user", text);
+    messages.push({ role: "user", parts: [{ text }] });
+
+    const { bubble: botBubble, actionsEl } = appendMessage("bot", "", true);
+    $("send").hidden = true;
+    $("stop").hidden = false;
+
+    abortCtrl = new AbortController();
+    const models = ["gemini-3.5-flash-lite", "gemini-3.5-flash", "gemini-2.5-flash", "gemini-2.0-flash"];
+    let lastError = "";
+
+    for (const model of models) {
+      try {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          signal: abortCtrl.signal,
+          body: JSON.stringify({
+            systemInstruction: { parts: [{ text: buildSystemInstruction() }] },
+            contents: messages.slice(-12)
+          })
+        });
+
+        const data = await res.json();
+        if (data.error) {
+          lastError = data.error.message;
+          continue;
+        }
+
+        const reply = data.candidates[0].content.parts[0].text;
+        messages.push({ role: "model", parts: [{ text: reply }] });
+        botBubble.innerHTML = formatBotHtml(reply);
+        if (actionsEl) actionsEl.hidden = false;
+        finishRequest();
+        return;
+      } catch (err) {
+        if (err.name === "AbortError") {
+          botBubble.innerHTML = "<em>Yanıt durduruldu.</em>";
+          messages.pop();
+          finishRequest();
+          return;
+        }
+        lastError = err.message;
+      }
+    }
+
+    messages.pop();
+    botBubble.innerHTML = `<span style="color:var(--danger)">Bağlantı hatası: ${lastError || "API anahtarınızı veya internet bağlantınızı kontrol edin."}</span>`;
+    finishRequest();
+  }
+
+  function finishRequest() {
+    abortCtrl = null;
+    $("send").hidden = false;
+    $("stop").hidden = true;
+    $("scroll").scrollTop = $("scroll").scrollHeight;
+  }
+
+  function bindEvents() {
+    document.querySelectorAll('.seg button').forEach(btn => {
+      btn.onclick = () => applyMode(btn.dataset.mode);
+    });
+
+    pform.addEventListener("input", computeMetrics);
+    pform.addEventListener("change", computeMetrics);
+
+    $("openProfile").onclick = () => { $("profile").classList.add("open"); $("scrim").hidden = false; };
+    $("closeProfile").onclick = () => { $("profile").classList.remove("open"); $("scrim").hidden = true; };
+
+    $("openSources").onclick = () => { $("sources").hidden = false; $("scrim").hidden = false; };
+    $("closeSources").onclick = () => { $("sources").hidden = true; $("scrim").hidden = true; };
+    $("sq").oninput = (e) => renderSources(e.target.value);
+
+    $("msgs").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-cite]");
+      if (btn) openSourceById(btn.dataset.cite);
+    });
+
+    $("scrim").onclick = () => {
+      $("profile").classList.remove("open");
+      $("sources").hidden = true;
+      $("scrim").hidden = true;
+    };
+
+    $("openApi").onclick = () => {
+      $("apiKeyInput").value = apiKey;
+      $("apiModal").hidden = false;
+    };
+    $("closeApi").onclick = () => { $("apiModal").hidden = true; };
+    $("saveApi").onclick = () => {
+      apiKey = $("apiKeyInput").value.trim();
+      localStorage.setItem("besin_pusulasi_api_key", apiKey);
+      updateApiBadge();
+      $("apiModal").hidden = true;
+    };
+
+    $("newChat").onclick = () => {
+      if (abortCtrl) abortCtrl.abort();
+      messages = [];
+      $("msgs").innerHTML = "";
+      $("welcome").hidden = false;
+    };
+
+    $("composer").onsubmit = (e) => {
+      e.preventDefault();
+      sendMessage();
+    };
+    $("stop").onclick = () => { if (abortCtrl) abortCtrl.abort(); };
+    $("input").addEventListener("input", function () {
+      this.style.height = "auto";
+      this.style.height = Math.min(this.scrollHeight, 140) + "px";
+    });
+    $("input").addEventListener("keydown", function (e) {
+      if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        sendMessage();
+      }
+    });
+  }
+
+  init();
+})();
+</script>
+
+<script>
+(function(){
+  if (window.__kurt27NativeBridgeInstalled) return;
+  window.__kurt27NativeBridgeInstalled = true;
+  function isNativeAndroid() {
+    return !!(window.Capacitor && (window.Capacitor.isNativePlatform ? window.Capacitor.isNativePlatform() : window.Capacitor.platform === 'android'));
+  }
+  async function blobOrUrlToBase64(url) {
+    if (url.startsWith('data:')) {
+      const idx = url.indexOf(',');
+      return idx !== -1 ? url.slice(idx + 1) : '';
+    }
+    const res = await fetch(url);
+    const blob = await res.blob();
+    return await new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        const r = String(reader.result || '');
+        const comma = r.indexOf(',');
+        resolve(comma !== -1 ? r.slice(comma + 1) : r);
+      };
+      reader.onerror = reject;
+      reader.readAsDataURL(blob);
+    });
+  }
+  async function saveAndShareNative(url, filename) {
+    const plugins = window.Capacitor && window.Capacitor.Plugins ? window.Capacitor.Plugins : {};
+    const Filesystem = plugins.Filesystem;
+    const Share = plugins.Share;
+    if (!Filesystem) return false;
+    try {
+      const safeName = (filename || ('cikti_' + Date.now() + '.pdf')).replace(/[^a-zA-Z0-9._-]/g, '_');
+      const base64Data = await blobOrUrlToBase64(url);
+      const writeRes = await Filesystem.writeFile({
+        path: safeName,
+        data: base64Data,
+        directory: 'CACHE'
+      });
+      if (Share && Share.share) {
+        await Share.share({
+          title: safeName,
+          text: safeName,
+          url: writeRes.uri,
+          dialogTitle: 'Dosyayı Kaydet veya Paylaş'
+        });
+      }
+      return true;
+    } catch (err) {
+      console.error('Kurt27 Native Dosya Köprüsü Hatası:', err);
+      return false;
+    }
+  }
+  document.addEventListener('click', function(e) {
+    if (!isNativeAndroid()) return;
+    const a = e.target && e.target.closest ? e.target.closest('a[download]') : null;
+    if (!a) return;
+    const href = a.getAttribute('href') || a.href || '';
+    if (href.startsWith('blob:') || href.startsWith('data:')) {
+      e.preventDefault();
+      e.stopPropagation();
+      saveAndShareNative(href, a.getAttribute('download') || 'dosya');
+    }
+  }, true);
+  const origAnchorClick = HTMLAnchorElement.prototype.click;
+  HTMLAnchorElement.prototype.click = function() {
+    if (isNativeAndroid() && (this.hasAttribute('download') || (this.href && (this.href.startsWith('blob:') || this.href.startsWith('data:'))))) {
+      const href = this.href || this.getAttribute('href') || '';
+      if (href.startsWith('blob:') || href.startsWith('data:')) {
+        saveAndShareNative(href, this.getAttribute('download') || 'kurt27_cikti');
+        return;
+      }
+    }
+    return origAnchorClick.apply(this, arguments);
+  };
+  const origWinOpen = window.open;
+  window.open = function(url) {
+    if (isNativeAndroid() && typeof url === 'string' && (url.startsWith('blob:') || url.startsWith('data:'))) {
+      saveAndShareNative(url, 'kurt27_belge.pdf');
+      return null;
+    }
+    return origWinOpen.apply(this, arguments);
+  };
+})();
+</script>
+</body>
+</html>
