@@ -1,0 +1,81 @@
+name: Kurt27 Android APK Derleyici
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Depoyu İndir
+        uses: actions/checkout@v4
+
+      - name: Node.js 20 Kur
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Java JDK 17 Kur
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Sistem Android SDK Lisanslarını Onayla
+        run: |
+          if [ -d "$ANDROID_HOME/cmdline-tools/latest/bin" ]; then
+            yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null 2>&1 || true
+          elif [ -d "$ANDROID_SDK_ROOT/cmdline-tools/latest/bin" ]; then
+            yes | "$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null 2>&1 || true
+          fi
+
+      - name: Bağımlılıkları Yükle & Android Platformunu Hazırla
+        run: |
+          npm install --no-audit --no-fund
+          if [ ! -d "android" ]; then
+            npx cap add android
+          fi
+          npx cap sync android
+
+      - name: AndroidManifest İzinlerini Otomatik Ekle
+        run: |
+          python3 - << 'EOF'
+          import os
+          manifest_path = "android/app/src/main/AndroidManifest.xml"
+          if os.path.exists(manifest_path):
+              with open(manifest_path, "r", encoding="utf-8") as f:
+                  content = f.read()
+              permissions = [
+                  "android.permission.INTERNET",
+                  "android.permission.CAMERA",
+                  "android.permission.ACCESS_FINE_LOCATION",
+                  "android.permission.ACCESS_COARSE_LOCATION",
+                  "android.permission.READ_MEDIA_IMAGES",
+                  "android.permission.READ_EXTERNAL_STORAGE",
+                  "android.permission.WRITE_EXTERNAL_STORAGE",
+                  "android.permission.RECORD_AUDIO"
+              ]
+              inject = []
+              for perm in permissions:
+                  if perm not in content:
+                      inject.append(f'    <uses-permission android:name="{perm}" />')
+              if inject and "<application" in content:
+                  content = content.replace("<application", "\n".join(inject) + "\n\n    <application", 1)
+                  with open(manifest_path, "w", encoding="utf-8") as f:
+                      f.write(content)
+          EOF
+
+      - name: Doğrudan Kurulabilir Debug APK Derle
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: APK Dosyasını Yayınla (Besin Pusulası — Kanıta Dayalı B)
+        uses: actions/upload-artifact@v4
+        with:
+          name: Besin-Pusulasi-Kanita-Dayali-B-Debug-APK
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
