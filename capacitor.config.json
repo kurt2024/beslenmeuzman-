@@ -1,0 +1,9 @@
+{
+  "appId": "com.kurt27.uygulama",
+  "appName": "Besin Pusulası — Kanıta Dayalı B",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "server": {
+    "androidScheme": "https"
+  }
+}
